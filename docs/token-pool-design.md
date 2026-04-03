@@ -119,10 +119,7 @@ async function proxyRequest(req: Request): Promise<Response> {
 
 ### 配置文件（instances.json）
 
-> 注意：`baseUrl` 中的端口必须与 Docker Compose 中各 copilot-api 服务的宿主机映射端口一致
-> （如 copilot-01 映射 8081:8080，则 baseUrl 为 `http://localhost:8081`）。
-> 若 Token Pool 与 copilot-api 在同一 Docker 网络中，可改用容器名 + 容器内部端口
-> （如 `http://copilot-01:8080`）。
+> `baseUrl` 端口需与 Docker Compose 宿主机映射端口一致。同一 Docker 网络中可用容器名，如 `http://copilot-01:8080`。
 
 ```json
 {
@@ -150,9 +147,7 @@ async function proxyRequest(req: Request): Promise<Response> {
 version: '3.8'
 
 services:
-  # Token Pool Service（自研）
-  # 注意：需要先创建 ./token-pool 目录并包含 Dockerfile，
-  # 或改为使用预构建镜像：image: your-registry/token-pool:latest
+  # Token Pool Service（自研，需先创建 ./token-pool 目录及 Dockerfile）
   token-pool:
     build: ./token-pool
     container_name: token-pool
@@ -165,14 +160,11 @@ services:
       - PORT=8080
       - ADMIN_KEY=your-admin-secret
 
-  # copilot-api 实例（每个账号一个，用 Docker Scale 管理）
-  # 实际部署时通过脚本批量生成 30+ 个服务
+  # copilot-api 实例（每个账号一个，批量生成见下方脚本）
   copilot-01:
     image: caozhiyuan/copilot-api:latest
     restart: always
     environment:
-      # 环境变量名需根据 caozhiyuan/copilot-api 实际版本确认，
-      # 可能是 GITHUB_TOKEN 或 COPILOT_TOKEN，请查阅项目 README
       - GITHUB_TOKEN=${COPILOT_TOKEN_01}
     ports:
       - "8081:8080"
@@ -185,7 +177,7 @@ services:
     ports:
       - "8082:8080"
 
-  # ... 重复到 copilot-30
+  # ... 按需重复到 copilot-30
 
   # new-api（用户管理层）
   new-api:
@@ -197,6 +189,7 @@ services:
     volumes:
       - ./new-api/data:/data
     environment:
+      - SQL_DSN=  # 留空默认使用 SQLite，或填 MySQL 连接串如 root:password@tcp(host:3306)/new-api
       - TZ=Asia/Shanghai
     depends_on:
       - token-pool
@@ -237,7 +230,6 @@ for i in "${!TOKENS[@]}"; do
     image: caozhiyuan/copilot-api:latest
     restart: always
     environment:
-      # 环境变量名需根据 caozhiyuan/copilot-api 实际版本确认
       - GITHUB_TOKEN=${TOKEN}
     ports:
       - "${PORT}:8080"

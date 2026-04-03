@@ -63,22 +63,25 @@
 ### docker-compose.yml
 
 ```yaml
+version: '3.8'
+
 services:
   anti-api:
     build:
       context: .
       args:
         BUN_IMAGE: ${BUN_IMAGE:-ghcr.io/oven-sh/bun:1.1.38}
+    container_name: anti-api
+    restart: unless-stopped
     ports:
       - "8964:8964"
       - "51121:51121"
-    environment:
-      ANTI_API_DATA_DIR: /app/data
-      ANTI_API_OAUTH_NO_OPEN: "1"
-      ANTI_API_NO_OPEN: "1"
     volumes:
       - ${HOME}/.anti-api:/app/data
-    restart: unless-stopped
+    environment:
+      - ANTI_API_DATA_DIR=/app/data
+      - ANTI_API_OAUTH_NO_OPEN=1
+      - ANTI_API_NO_OPEN=1
 ```
 
 ### Dockerfile 要点

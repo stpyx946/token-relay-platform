@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  # Token Pool Service
+  token-pool:
+    build: .
+    container_name: token-pool
+    restart: always
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./config/instances.json:/app/instances.json
+    environment:
+      - PORT=8080
+      - ADMIN_KEY=${ADMIN_KEY:-your-admin-secret}
+      - HEALTH_CHECK_INTERVAL=30000
+      - HEALTH_CHECK_TIMEOUT=5000
+
+  # Example copilot-api instances (each handles one GitHub Copilot account)
+  copilot-01:
+    image: caozhiyuan/copilot-api:latest
+    restart: always
+    environment:
+      - GITHUB_TOKEN=${COPILOT_TOKEN_01}
+    ports:
+      - "8081:8080"
+
+  copilot-02:
+    image: caozhiyuan/copilot-api:latest
+    restart: always
+    environment:
+      - GITHUB_TOKEN=${COPILOT_TOKEN_02}
+    ports:
+      - "8082:8080"
+
+  copilot-03:
+    image: caozhiyuan/copilot-api:latest
+    restart: always
+    environment:
+      - GITHUB_TOKEN=${COPILOT_TOKEN_03}
+    ports:
+      - "8083:8080"
+
+  # new-api (user management layer)
+  new-api:
+    image: calciumion/new-api:latest
+    container_name: new-api
+    restart: always
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./new-api-data:/data
+    environment:
+      - TZ=Asia/Shanghai
+    depends_on:
+      - token-pool

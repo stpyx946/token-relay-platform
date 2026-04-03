@@ -1,0 +1,15 @@
+{
+  "instances": [
+    { "id": "copilot-01", "baseUrl": "http://localhost:8081", "account": "account1@company.com" },
+    { "id": "copilot-02", "baseUrl": "http://localhost:8082", "account": "account2@company.com" },
+    { "id": "copilot-03", "baseUrl": "http://localhost:8083", "account": "account3@company.com" }
+  ],
+  "healthCheck": {
+    "interval": 30000,
+    "timeout": 5000
+  },
+  "cooling": {
+    "duration": 60000,
+    "maxRetries": 3
+  }
+}
